@@ -1,0 +1,74 @@
+name: Fetch X photos
+# Add lines to inbox/x-links.txt:  <path under images/> <tweet link>
+# e.g.  trivia/ep2/q1-swamp.jpg https://x.com/GatorsFB/status/123/photo/1
+# On push, each photo is saved full size to images/<path>; results go to inbox/x-links-log.txt
+on:
+  push:
+    paths: ['inbox/x-links.txt']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download photos
+        run: |
+          python3 - <<'PY'
+          import json, re, os, urllib.request, datetime
+          inbox = 'inbox/x-links.txt'
+          if not os.path.exists(inbox):
+              raise SystemExit(0)
+          def get(u):
+              req = urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0 ball-knower-media'})
+              return urllib.request.urlopen(req, timeout=30).read()
+          keep, log = [], []
+          for ln in open(inbox).read().splitlines():
+              s = ln.strip()
+              if not s or s.startswith('#'):
+                  keep.append(ln); continue
+              parts = s.split()
+              if len(parts) < 2 or '..' in parts[0] or parts[0].startswith('/'):
+                  log.append('SKIP bad line: ' + s); continue
+              out, url = parts[0], parts[1]
+              m = re.search(r'/status/(\d+)(?:/photo/(\d+))?', url)
+              if not m:
+                  log.append('SKIP no status id: ' + s); continue
+              sid, idx = m.group(1), int(m.group(2) or 1)
+              try:
+                  photos = []
+                  try:
+                      d = json.loads(get(f'https://api.fxtwitter.com/status/{sid}'))
+                      photos = [p['url'] for p in ((d.get('tweet') or {}).get('media') or {}).get('photos', [])]
+                  except Exception:
+                      pass
+                  if not photos:
+                      d = json.loads(get(f'https://api.vxtwitter.com/Twitter/status/{sid}'))
+                      photos = [x['url'] for x in d.get('media_extended', []) if x.get('type') == 'image']
+                  if len(photos) < idx:
+                      raise RuntimeError(f'tweet has {len(photos)} photo(s)')
+                  p = photos[idx - 1]
+                  mm = re.match(r'(https://pbs\.twimg\.com/media/[^.?]+)\.(\w+)', p)
+                  src = f'{mm.group(1)}?format={mm.group(2)}&name=orig' if mm else p
+                  data = get(src)
+                  dest = os.path.join('images', out)
+                  os.makedirs(os.path.dirname(dest), exist_ok=True)
+                  open(dest, 'wb').write(data)
+                  log.append(f'OK images/{out} {len(data)} bytes <- {url}')
+              except Exception as e:
+                  log.append(f'FAIL {s}: {e}')
+                  keep.append(ln)
+          open(inbox, 'w').write('\n'.join(keep) + '\n')
+          stamp = datetime.datetime.utcnow().isoformat(timespec='seconds') + 'Z'
+          with open('inbox/x-links-log.txt', 'a') as f:
+              f.write(f'## {stamp}\n' + '\n'.join(log) + '\n')
+          print('\n'.join(log))
+          PY
+      - name: Commit
+        run: |
+          git config user.name "ball-knower-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add images inbox
+          git diff --cached --quiet || git commit -m "Fetch X photos"
+          git push
