@@ -1,5 +1,1 @@
-trivia/ep2/q1-swamp.jpg https://x.com/GatorsFB/status/2088630029026459924/photo/1
-trivia/ep2/q2-rosebowl.jpg https://x.com/RoseBowlStadium/status/1988333630436110691/photo/1
-trivia/ep2/q3-bucket.jpg https://x.com/IndianaFootball/status/1993360281838240226/photo/1
-trivia/ep2/q4-bristol.jpg https://x.com/barryonash/status/1794179513536147751/photo/1
-trivia/ep2/q5-trophy.jpg https://x.com/cwharris773/status/1753786564075811172/photo/1
+
