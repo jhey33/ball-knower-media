@@ -4,3 +4,5 @@ OK images/trivia/ep2/q2-rosebowl.jpg 2467255 bytes <- https://x.com/RoseBowlStad
 OK images/trivia/ep2/q3-bucket.jpg 921188 bytes <- https://x.com/IndianaFootball/status/1993360281838240226/photo/1
 OK images/trivia/ep2/q4-bristol.jpg 608875 bytes <- https://x.com/barryonash/status/1794179513536147751/photo/1
 OK images/trivia/ep2/q5-trophy.jpg 225916 bytes <- https://x.com/cwharris773/status/1753786564075811172/photo/1
+## 2026-12-06T00:34:47Z
+OK images/stills-2026-12-05/texas-elite.jpg 2277987 bytes <- https://x.com/TexasFootball/status/2129355232564175245/photo/5
